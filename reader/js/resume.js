@@ -68,6 +68,12 @@
     return "#/" + (cut === -1 ? h : h.slice(0, cut));
   }
 
+  function normKey(key) {
+    let k = String(key || "");
+    try { k = decodeURIComponent(k); } catch (e) { /* keep */ }
+    return k.toLowerCase();
+  }
+
   function scroller() {
     return doc.getElementById("repoView");
   }
@@ -110,13 +116,13 @@
     });
   }
 
-  /* Where the reader is now, or null near the top. */
-  function measure() {
+  /* Where the reader is now, or null near the top (unless allowTop is true). */
+  function measure(allowTop) {
     const sc = scroller();
     if (!sc) return null;
     const y = sc.scrollTop;
     const max = Math.max(0, sc.scrollHeight - sc.clientHeight);
-    if (y < NEAR_TOP || max < sc.clientHeight * 0.5) return null;
+    if (!allowTop && (y < NEAR_TOP || max < sc.clientHeight * 0.5)) return null;
     const line = y + LINE;
     const hs = headings(sc);
     let i = -1;
@@ -129,9 +135,16 @@
       r: next > start ? Math.max(0, Math.min(1, (line - start) / (next - start))) : 0,
       o: Math.round(line - start),
       f: max ? Math.round((y / max) * 10000) / 10000 : 0,
-      end: max - y < sc.clientHeight * 0.5,
+      end: max > 0 && max - y < sc.clientHeight * 0.5,
       t: Date.now()
     };
+  }
+
+  function snapshotAsync() {
+    if (frameEl()) {
+      return refreshFrameTops().then(function () { return measure(true); });
+    }
+    return Promise.resolve(measure(true));
   }
 
   /* scrollTop that puts entry `e` back on the reading line. */
@@ -156,6 +169,14 @@
 
   let cur = null; /* { key, armed, restoring, userMoved } */
   let saveTimer = 0;
+  let pendingJump = null; /* { key, pos, label, at } set by bookmarks before navigating */
+  const saveListeners = [];
+
+  function notifySave(key, entry) {
+    saveListeners.forEach(function (fn) {
+      try { fn(key, entry); } catch (e) { /* ignore */ }
+    });
+  }
 
   function save(now) {
     if (!cur || !cur.armed || cur.restoring) return;
@@ -168,6 +189,7 @@
       else items[key] = m;
       persist();
       paintContinue();
+      notifySave(key, m);
     };
     if (now) {
       write();
@@ -227,12 +249,13 @@
     if (frameEl()) await refreshFrameTops();
   }
 
-  async function restore(token, entry) {
+  async function restore(token, entry, opts) {
+    opts = opts || {};
     token.restoring = true;
     await settled(token);
     if (token !== cur) return;
     const sc = scroller();
-    if (token.userMoved && sc.scrollTop > 40) {
+    if (!opts.explicit && token.userMoved && sc.scrollTop > 40) {
       /* They already scrolled away from the top themselves. */
       token.restoring = false;
       return;
@@ -240,7 +263,7 @@
     sc.scrollTop = target(entry);
     token.restoring = false;
     token.userMoved = false;
-    showToast(entry);
+    showToast(entry, opts);
     /* Late layout shifts (a figure, the frame growing): put it back, until the
        reader touches anything. */
     const stopAt = Date.now() + CORRECT_MS;
@@ -290,6 +313,15 @@
     const key = pageKey();
     const token = { key: key, armed: false, restoring: false, userMoved: false };
     cur = token;
+    const pj = pendingJump;
+    if (pj && Date.now() - pj.at < 15000 && normKey(pj.key) === normKey(key)) {
+      pendingJump = null;
+      restore(token, pj.pos || { a: "", s: "", r: 0, o: 0, f: 0 }, {
+        explicit: true,
+        label: pj.label || ""
+      }).then(function () { if (token === cur) token.armed = true; });
+      return;
+    }
     const entry = get(key);
     const anchor = d.route && d.route.anchor;
     if (entry && !anchor && !entry.end) {
@@ -302,6 +334,23 @@
       }
       setTimeout(function () { if (token === cur) token.armed = true; }, 400);
     }
+  }
+
+  async function jumpNow(pos, label) {
+    const sc = scroller();
+    if (!sc) return;
+    const p = pos || { a: "", s: "", r: 0, o: 0, f: 0 };
+    if (frameEl()) await refreshFrameTops();
+    const y = target(p);
+    if (cur) {
+      cur.restoring = true;
+      cur.userMoved = true;
+    }
+    sc.scrollTop = y;
+    setTimeout(function () {
+      if (cur) cur.restoring = false;
+    }, 80);
+    showToast(p, { explicit: true, label: label || "" });
   }
 
   global.addEventListener("hashchange", function (ev) {
@@ -330,9 +379,11 @@
     clearTimeout(toastTimer);
     if (toast) toast.hidden = true;
   }
-  function showToast(entry) {
+  function showToast(entry, opts) {
+    opts = opts || {};
     const sc = scroller();
-    if (!sc || sc.scrollTop < sc.clientHeight * 0.5) return;
+    if (!sc) return;
+    if (!opts.explicit && sc.scrollTop < sc.clientHeight * 0.5) return;
     if (!toast) {
       toast = doc.createElement("div");
       toast.className = "resume-toast";
@@ -349,8 +400,19 @@
       });
       doc.body.appendChild(toast);
     }
-    const where = entry.s ? "\u00a7 " + entry.s : Math.round((entry.f || 0) * 100) + "%";
-    toast.querySelector(".resume-toast-text").textContent = "Resumed at " + where;
+    const btn = toast.querySelector("button");
+    btn.hidden = sc.scrollTop < sc.clientHeight * 0.5;
+    let text;
+    if (opts.explicit) {
+      const where = opts.label || (entry && entry.s ? "\u00a7 " + entry.s : entry && entry.f > 0.01 ? Math.round(entry.f * 100) + "%" : "top of page");
+      text = "Opened bookmark \u00b7 " + where;
+    } else {
+      const where = entry.s ? "\u00a7 " + entry.s : Math.round((entry.f || 0) * 100) + "%";
+      text = "Resumed at " + where;
+    }
+    toast.querySelector(".resume-toast-text").textContent = text;
+    const bmToast = doc.querySelector(".bm-toast");
+    if (bmToast) bmToast.hidden = true;
     toast.hidden = false;
     clearTimeout(toastTimer);
     toastTimer = setTimeout(hideToast, 5000);
@@ -387,7 +449,15 @@
       const m = measure();
       return m && m.a ? { id: m.a, text: m.s } : null;
     },
+    snapshot: function () { return measure(true); },
+    snapshotAsync: snapshotAsync,
     entry: function (hash) { return get(pageKey(hash)); },
+    allEntries: function () { return Object.assign({}, load().items); },
+    setPending: function (hash, pos, label) {
+      pendingJump = { key: pageKey(hash), pos: pos, label: label || "", at: Date.now() };
+    },
+    jumpNow: jumpNow,
+    onSave: function (fn) { if (typeof fn === "function") saveListeners.push(fn); },
     paintContinue: paintContinue,
     _target: target,
     _measure: measure

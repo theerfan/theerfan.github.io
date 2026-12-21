@@ -41,6 +41,7 @@
     els.themeBtn = $("themeBtn");
     els.moreMenu = $("moreMenu");
     els.warmMenu = $("warmMenu");
+    els.bookmarkMenu = $("bookmarkMenu");
     els.warmRange = $("warmRange");
     els.warmValue = $("warmValue");
     els.alignGroup = $("alignGroup");
@@ -71,9 +72,9 @@
     els.warmRange.addEventListener("change", function () {
       setWarmth(els.warmRange.value, true);
     });
-    /* Top-bar popovers (⋯ menu, warm text): one open at a time; they close on
-       a pick, an outside click or Escape. */
-    var popovers = [els.moreMenu, els.warmMenu];
+    /* Top-bar popovers (⋯ menu, warm text, bookmarks): one open at a time;
+       they close on a pick, an outside click or Escape. */
+    var popovers = [els.moreMenu, els.warmMenu, els.bookmarkMenu].filter(Boolean);
     popovers.forEach(function (menu) {
       menu.addEventListener("toggle", function () {
         if (!menu.open) return;
@@ -148,6 +149,7 @@
         setSidebar(false);
         els.moreMenu.open = false;
         els.warmMenu.open = false;
+        if (els.bookmarkMenu) els.bookmarkMenu.open = false;
       }
       if (ev.key === "/" && !isTypingIntoField(ev.target)) {
         ev.preventDefault();
