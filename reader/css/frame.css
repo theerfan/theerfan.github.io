@@ -28,6 +28,33 @@ html[data-reader-frame][data-theme="dark"] {
   --card: #1c1917;
   --code-bg: #292524;
 }
+html[data-reader-frame][data-palette="amoled"] {
+  --paper: #000000;
+  --ink: #f0f0f4;
+  --muted: #8e8e9a;
+  --rule: #23232a;
+  --sidebar: #0a0a0d;
+  --card: #0a0a0d;
+  --code-bg: #141418;
+}
+html[data-reader-frame][data-palette="obsidian"] {
+  --paper: #131316;
+  --ink: #ececf0;
+  --muted: #9a9aa6;
+  --rule: #2b2b31;
+  --sidebar: #19191d;
+  --card: #19191d;
+  --code-bg: #212126;
+}
+html[data-reader-frame][data-palette="midnight"] {
+  --paper: #0d1117;
+  --ink: #e6edf3;
+  --muted: #8b949e;
+  --rule: #263042;
+  --sidebar: #131922;
+  --card: #131922;
+  --code-bg: #1a2230;
+}
 @supports (color: color-mix(in srgb, red 50%, blue)) {
   html[data-reader-frame][data-theme="dark"] {
     --ink: color-mix(in srgb, #f7a35c calc(var(--warmth, 0) * 1%), #f5f2eb);
@@ -56,7 +83,7 @@ html[data-reader-frame] > body {
   color: var(--ink) !important;
   font-family: var(--body) !important;
   font-size: calc(1.05rem * var(--text-scale, 1));
-  line-height: 1.75;
+  line-height: var(--line-height, 1.75);
 }
 
 html[data-reader-frame] :where(h1, h2, h3, h4, h5, h6) { font-family: var(--ui); }

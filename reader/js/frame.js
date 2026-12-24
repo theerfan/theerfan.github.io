@@ -148,6 +148,12 @@
     if (!d || typeof d !== "object" || d.reader !== "doc-host") return;
     if (d.type === "theme" && (d.theme === "dark" || d.theme === "light")) {
       root.setAttribute("data-theme", d.theme);
+      if (/^(amoled|obsidian|midnight|light)$/.test(d.palette || "")) root.setAttribute("data-palette", d.palette);
+      else root.removeAttribute("data-palette");
+      if (/^#[0-9a-f]{6}$/i.test((d.accent || "").trim())) root.style.setProperty("--accent", d.accent.trim());
+      else root.style.removeProperty("--accent");
+      if (/^#[0-9a-f]{6}$/i.test((d.accentInk || "").trim())) root.style.setProperty("--accent-ink", d.accentInk.trim());
+      else root.style.removeProperty("--accent-ink");
       var w = parseInt(d.warmth, 10);
       root.style.setProperty("--warmth", String(w >= 0 && w <= 100 ? w : 0));
       if (/^(literata|sans|legible)$/.test(d.font || "")) root.setAttribute("data-font", d.font);
@@ -155,6 +161,9 @@
       var scale = parseFloat(d.scale);
       if (scale >= 0.85 && scale <= 1.5) root.style.setProperty("--text-scale", String(scale));
       else root.style.removeProperty("--text-scale");
+      var lh = parseFloat(d.lineHeight);
+      if (lh >= 1.2 && lh <= 2.4) root.style.setProperty("--line-height", String(lh));
+      else root.style.removeProperty("--line-height");
     } else if (d.type === "locate") {
       locate(String(d.id || ""), d.seq);
     } else if (d.type === "tops") {

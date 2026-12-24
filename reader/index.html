@@ -9,9 +9,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github-dark.min.css">
-  <link rel="stylesheet" href="css/doc.css?v=18">
-  <link rel="stylesheet" href="css/styles.css?v=28">
-  <script src="js/prefs.js?v=17"></script>
+  <link rel="stylesheet" href="css/doc.css?v=19">
+  <link rel="stylesheet" href="css/styles.css?v=29">
+  <script src="js/prefs.js?v=18"></script>
 </head>
 <body>
   <header class="topbar">
@@ -44,20 +44,7 @@
         </summary>
         <div class="more-panel bm-panel" id="bmPanel"></div>
       </details>
-      <button type="button" class="icon-btn" id="themeBtn" aria-label="Toggle dark mode">
-        <svg class="theme-moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7z"/></svg>
-        <svg class="theme-sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3.05 3.05l1.06 1.06M11.89 11.89l1.06 1.06M3.05 12.95l1.06-1.06M11.89 4.11l1.06-1.06"/></svg>
-      </button>
-      <details class="more warm-menu" id="warmMenu">
-        <summary class="icon-btn warm-btn" id="warmBtn" aria-label="Warm text" title="Warm text">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5c.4 2.3 3.6 3.7 3.6 7.3a3.6 3.6 0 0 1-7.2 0c0-1.7.9-2.8 1.7-3.5.1 1.2.7 2 1.4 2.4-.3-2.1 0-4.2.5-6.2z"/></svg>
-        </summary>
-        <div class="more-panel warm-panel">
-          <label class="warm-label" for="warmRange">Warm text <output id="warmValue" for="warmRange">0</output></label>
-          <input type="range" id="warmRange" min="0" max="100" step="1" value="0">
-          <div class="warm-ends"><span>Neutral</span><span>Orange</span></div>
-        </div>
-      </details>
+      <button type="button" class="icon-btn text-btn" id="textBtn" aria-label="Appearance, text and display light" title="Appearance, text and display light" aria-haspopup="dialog" aria-expanded="false">Aa</button>
       <details class="more" id="moreMenu">
         <summary class="icon-btn" aria-label="More" title="More">
           <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="8" r="1.2"/><circle cx="8" cy="8" r="1.2"/><circle cx="13" cy="8" r="1.2"/></svg>
@@ -66,24 +53,6 @@
           <form class="jump-bar" id="jumpFormBar" action="#" method="get" role="search">
             <input id="jumpInputBar" type="search" placeholder="owner/repo, GitHub, Wikipedia or any web link" enterkeyhint="go" autocomplete="off" spellcheck="false" aria-label="Open a GitHub repository, folder, Wikipedia article or web page">
           </form>
-          <div class="text-prefs" role="group" aria-label="Text">
-            <p class="text-prefs-label">Font</p>
-            <div class="font-pick" id="fontGroup">
-              <button type="button" data-font="serif" aria-pressed="false">Source Serif</button>
-              <button type="button" data-font="literata" aria-pressed="false">Literata</button>
-              <button type="button" data-font="sans" aria-pressed="false">Plex Sans</button>
-              <button type="button" data-font="legible" aria-pressed="false">Hyperlegible</button>
-            </div>
-            <p class="text-prefs-label">Size</p>
-            <div class="size-pick">
-              <button type="button" id="sizeDown" aria-label="Smaller text" title="Smaller text"><span class="size-small">A</span></button>
-              <button type="button" id="sizeValue" title="Reset text size">100%</button>
-              <button type="button" id="sizeUp" aria-label="Larger text" title="Larger text"><span class="size-large">A</span></button>
-            </div>
-            <label class="text-prefs-label width-label" for="widthRange">Text width <output id="widthValue" for="widthRange">46 rem</output></label>
-            <input type="range" id="widthRange" min="20" max="80" step="1" value="46">
-            <div class="width-ends"><span>Narrow</span><span>Wide</span></div>
-          </div>
           <div class="text-prefs page-style" id="pageStyle" role="group" aria-labelledby="pageStyleLabel" hidden>
             <p class="text-prefs-label" id="pageStyleLabel">Page style</p>
             <div class="font-pick page-style-pick">
@@ -137,6 +106,115 @@
     </main>
   </div>
 
+  <div id="themePopover" class="theme-popover" role="dialog" aria-label="Accent color and theme" hidden>
+    <div class="theme-section">
+      <div class="theme-label-row">
+        <span class="theme-label">UI accent <span class="theme-sub">· buttons &amp; borders</span></span>
+        <button type="button" id="accentReset" class="theme-mini-btn">Default</button>
+      </div>
+      <div id="accentSwatches" class="accent-swatches"></div>
+      <label class="custom-color-row">
+        <span>Custom</span>
+        <input id="accentCustom" type="color" value="#0f766e" aria-label="Custom UI accent color">
+        <span id="accentHex" class="muted theme-hex">#0f766e</span>
+      </label>
+    </div>
+    <div class="theme-section">
+      <div class="theme-label-row">
+        <span class="theme-label">Text accent <span class="theme-sub">· links &amp; highlights</span></span>
+        <button type="button" id="textAccentSync" class="theme-mini-btn">Auto</button>
+      </div>
+      <div id="textAccentSwatches" class="accent-swatches"></div>
+      <label class="custom-color-row">
+        <span>Custom</span>
+        <input id="textAccentCustom" type="color" value="#115e59" aria-label="Custom text accent color">
+        <span id="textAccentHex" class="muted theme-hex">#115e59</span>
+      </label>
+    </div>
+    <div class="theme-section">
+      <div class="theme-label">Background theme</div>
+      <div id="themeModes" class="theme-modes"></div>
+    </div>
+  </div>
+
+  <div id="textPopover" class="theme-popover text-popover" role="dialog" aria-label="Appearance, text and display light" hidden>
+    <div class="theme-section">
+      <div class="theme-label">Background theme</div>
+      <div id="textThemeModes" class="theme-modes"></div>
+    </div>
+    <div class="theme-section">
+      <div class="theme-label-row">
+        <span class="theme-label">Accent color</span>
+        <button type="button" id="textOpenAppearance" class="theme-mini-btn">Custom…</button>
+      </div>
+      <div id="textAccentQuickSwatches" class="accent-swatches"></div>
+    </div>
+    <div class="theme-section">
+      <div class="theme-label-row">
+        <span class="theme-label">Font family</span>
+        <button type="button" id="textReset" class="theme-mini-btn">Reset</button>
+      </div>
+      <div id="textFonts" class="theme-modes"></div>
+    </div>
+    <div class="theme-section">
+      <div class="theme-label-row">
+        <span class="theme-label">Font size</span>
+        <span id="textSizeVal" class="muted theme-hex">100%</span>
+      </div>
+      <div class="size-row">
+        <button type="button" id="textSizeDec" class="theme-step-btn" aria-label="Decrease font size">A−</button>
+        <input id="textSizeRange" type="range" min="85" max="150" step="1" value="100" aria-label="Font size">
+        <button type="button" id="textSizeInc" class="theme-step-btn" aria-label="Increase font size">A+</button>
+      </div>
+    </div>
+    <div class="theme-section">
+      <div class="theme-label">Line spacing</div>
+      <div id="textLh" class="theme-modes cols-3"></div>
+    </div>
+    <div class="theme-section">
+      <div class="theme-label">Reading width</div>
+      <div id="textWidth" class="theme-modes cols-4"></div>
+    </div>
+    <div class="theme-section light-section">
+      <div class="theme-label-row">
+        <span class="theme-label">Display light</span>
+        <button type="button" id="lightReset" class="theme-mini-btn">Reset</button>
+      </div>
+      <div class="light-control">
+        <div class="light-meta">
+          <span>Brightness</span>
+          <span id="lightBrightnessVal" class="muted light-val">100%</span>
+        </div>
+        <div class="light-row">
+          <button type="button" id="lightBrightnessDec" class="light-ico" title="Dimmer (-10%)" aria-label="Decrease brightness">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.6"/><path d="M8 2.8v1.1M8 12.1v1.1M2.8 8h1.1M12.1 8h1.1"/></svg>
+          </button>
+          <input id="lightBrightnessRange" class="light-slider brightness" type="range" min="0" max="100" step="1" value="100" aria-label="Screen brightness">
+          <button type="button" id="lightBrightnessInc" class="light-ico" title="Brighter (+10%)" aria-label="Increase brightness">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="currentColor"/><path d="M8 1.8v1.6M8 12.6v1.6M1.8 8h1.6M12.6 8h1.6M3.6 3.6l1.1 1.1M11.3 11.3l1.1 1.1M12.4 3.6l-1.1 1.1M4.7 11.3l-1.1 1.1"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="light-control">
+        <div class="light-meta">
+          <span>Warmth</span>
+          <span id="lightWarmthVal" class="muted light-val">0%</span>
+        </div>
+        <div class="light-row">
+          <button type="button" id="lightWarmthDec" class="light-ico" title="Cooler (-10%)" aria-label="Decrease warmth">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M2.8 5l10.4 6M13.2 5L2.8 11"/></svg>
+          </button>
+          <input id="lightWarmthRange" class="light-slider warmth" type="range" min="0" max="120" step="1" value="0" aria-label="Screen warmth">
+          <button type="button" id="lightWarmthInc" class="light-ico" title="Warmer (+10%)" aria-label="Increase warmth">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8.6 2.2c.3 2.1-1.3 3.2-1.3 4.8 0 1 .7 1.7 1.6 1.7.9 0 1.6-.7 1.7-1.6 1.3 1.1 2 2.5 2 4a4.6 4.6 0 0 1-9.2 0c0-2.6 1.7-4.8 3.6-6.9.5-.6 1.1-1.3 1.6-2z"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="screenLightOverlay" class="screen-light-overlay" aria-hidden="true" hidden></div>
+
   <script src="https://cdn.jsdelivr.net/npm/marked@11.1.1/marked.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
@@ -145,9 +223,9 @@
   <script src="js/github.js?v=12"></script>
   <script src="js/doc.js?v=21"></script>
   <script src="js/ink.js?v=13"></script>
-  <script src="js/frame-host.js?v=19"></script>
+  <script src="js/frame-host.js?v=20"></script>
   <script src="js/markdown.js?v=12"></script>
-  <script src="js/html.js?v=20"></script>
+  <script src="js/html.js?v=21"></script>
   <script src="js/restyle.js?v=4"></script>
   <script src="js/restyle-sites.js?v=1"></script>
   <script src="js/wiki.js?v=2"></script>
@@ -159,7 +237,9 @@
   <script src="js/resume.js?v=4"></script>
   <script src="js/bookmarks.js?v=1"></script>
   <script src="js/lightbox.js?v=1"></script>
+  <script src="js/invert.js?v=1"></script>
+  <script src="js/appearance.js?v=1"></script>
   <script src="js/mobile.js?v=6"></script>
-  <script src="js/app.js?v=29"></script>
+  <script src="js/app.js?v=30"></script>
 </body>
 </html>

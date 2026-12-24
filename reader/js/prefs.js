@@ -56,26 +56,35 @@
 
   window.ReaderPrefs = { read: readPref, write: writePref };
 
+  var storedPalette = readPref("reader-palette");
   var storedTheme = readPref("reader-theme");
+  var storedAccent = readPref("reader-accent");
+  var storedTextAccent = readPref("reader-text-accent");
   var storedAlign = readPref("reader-align");
   var storedSidebar = readPref("reader-sidebar");
-  var storedWarmth = readPref("reader-warmth");
-  var legacyWarm = readPref("reader-warm");
   var storedFont = readPref("reader-font");
   var storedSize = readPref("reader-text-size");
+  var storedLh = readPref("reader-line-height");
   var storedMeasure = readPref("reader-text-width");
+  var palette;
   var theme;
   var align;
   var sidebar;
-  var rememberedTheme = storedTheme === "light" || storedTheme === "dark";
+  var validPalette = /^(amoled|obsidian|midnight|light)$/.test(storedPalette || "");
+  var rememberedTheme = validPalette || storedTheme === "light" || storedTheme === "dark";
 
-  if (rememberedTheme) {
+  if (validPalette) {
+    palette = storedPalette;
+    theme = palette === "light" ? "light" : "dark";
+  } else if (storedTheme === "light" || storedTheme === "dark") {
     theme = storedTheme;
+    palette = theme === "dark" ? "obsidian" : "light";
   } else {
     theme =
       window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
         ? "dark"
         : "light";
+    palette = theme === "dark" ? "obsidian" : "light";
   }
   if (storedAlign === "left" || storedAlign === "right" || storedAlign === "center") {
     align = storedAlign;
@@ -88,32 +97,46 @@
     sidebar = "expanded";
   }
 
-  document.documentElement.setAttribute("data-theme", theme);
-  document.documentElement.setAttribute("data-align", align);
-  document.documentElement.setAttribute("data-sidebar", sidebar);
-  /* Warm text, 0..100; the old on/off setting maps to 40, its former tint. */
-  var warmth = parseInt(storedWarmth, 10);
-  if (!(warmth >= 0 && warmth <= 100)) warmth = legacyWarm === "on" ? 40 : 0;
-  document.documentElement.style.setProperty("--warmth", String(warmth));
-  /* Reading font (see css/doc.css) and text size, a scale of 0.85..1.5. */
+  var root = document.documentElement;
+  root.setAttribute("data-palette", palette);
+  root.setAttribute("data-theme", theme);
+  root.setAttribute("data-align", align);
+  root.setAttribute("data-sidebar", sidebar);
+  if (/^#[0-9a-f]{6}$/i.test(storedAccent || "")) {
+    root.style.setProperty("--accent", storedAccent.toLowerCase());
+    root.style.setProperty("--hover-border", storedAccent.toLowerCase());
+  }
+  if (/^#[0-9a-f]{6}$/i.test(storedTextAccent || "")) {
+    root.style.setProperty("--accent-ink", storedTextAccent.toLowerCase());
+  }
+  /* Reading font (see css/doc.css), text size (0.85..1.5), line spacing, width. */
   if (/^(literata|sans|legible)$/.test(storedFont || "")) {
-    document.documentElement.setAttribute("data-font", storedFont);
+    root.setAttribute("data-font", storedFont);
   }
   var size = parseFloat(storedSize);
   if (size >= 0.85 && size <= 1.5 && size !== 1) {
-    document.documentElement.style.setProperty("--text-scale", String(size));
+    root.style.setProperty("--text-scale", String(size));
   }
-  /* Text column width (--measure in css/doc.css), 20..80 rem; 46 is the default. */
-  var measure = Math.round(parseFloat(storedMeasure));
-  if (measure >= 20 && measure <= 80 && measure !== 46) {
-    document.documentElement.style.setProperty("--measure", measure + "rem");
+  var lh = parseFloat(storedLh);
+  if (lh >= 1.2 && lh <= 2.4 && Math.abs(lh - 1.75) > 0.005) {
+    root.style.setProperty("--line-height", String(lh));
+  }
+  if (storedMeasure === "100%") {
+    root.style.setProperty("--measure", "100%");
+  } else {
+    var measure = Math.round(parseFloat(storedMeasure));
+    if (measure >= 20 && measure <= 80 && measure !== 46) {
+      root.style.setProperty("--measure", measure + "rem");
+    }
   }
   if (document.body) {
     document.body.classList.toggle("sidebar-collapsed", sidebar === "collapsed");
   }
 
-  if (rememberedTheme) writePref("reader-theme", theme);
+  if (rememberedTheme) {
+    writePref("reader-palette", palette);
+    writePref("reader-theme", theme);
+  }
   if (storedAlign === align) writePref("reader-align", align);
   if (storedSidebar === sidebar) writePref("reader-sidebar", sidebar);
-  if (warmth > 0) writePref("reader-warmth", String(warmth));
 })();

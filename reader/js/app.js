@@ -38,19 +38,9 @@
     els.jumpError = $("jumpError");
     els.jumpFormBar = $("jumpFormBar");
     els.jumpInputBar = $("jumpInputBar");
-    els.themeBtn = $("themeBtn");
     els.moreMenu = $("moreMenu");
-    els.warmMenu = $("warmMenu");
     els.bookmarkMenu = $("bookmarkMenu");
-    els.warmRange = $("warmRange");
-    els.warmValue = $("warmValue");
     els.alignGroup = $("alignGroup");
-    els.fontGroup = $("fontGroup");
-    els.sizeDown = $("sizeDown");
-    els.sizeUp = $("sizeUp");
-    els.sizeValue = $("sizeValue");
-    els.widthRange = $("widthRange");
-    els.widthValue = $("widthValue");
     els.sidebarToggle = $("sidebarToggle");
     els.filesBtn = $("filesBtn");
     els.folderTools = $("folderTools");
@@ -65,16 +55,9 @@
     });
     els.jumpForm.addEventListener("submit", onJump);
     els.jumpFormBar.addEventListener("submit", onJump);
-    els.themeBtn.addEventListener("click", toggleTheme);
-    els.warmRange.addEventListener("input", function () {
-      setWarmth(els.warmRange.value, false);
-    });
-    els.warmRange.addEventListener("change", function () {
-      setWarmth(els.warmRange.value, true);
-    });
-    /* Top-bar popovers (⋯ menu, warm text, bookmarks): one open at a time;
+    /* Top-bar popovers (⋯ menu, bookmarks): one open at a time;
        they close on a pick, an outside click or Escape. */
-    var popovers = [els.moreMenu, els.warmMenu, els.bookmarkMenu].filter(Boolean);
+    var popovers = [els.moreMenu, els.bookmarkMenu].filter(Boolean);
     popovers.forEach(function (menu) {
       menu.addEventListener("toggle", function () {
         if (!menu.open) return;
@@ -92,25 +75,6 @@
       });
     });
     els.alignGroup.addEventListener("click", onAlignClick);
-    els.fontGroup.addEventListener("click", function (ev) {
-      var btn = ev.target.closest("[data-font]");
-      if (btn) setFont(btn.getAttribute("data-font"));
-    });
-    els.sizeDown.addEventListener("click", function () {
-      stepTextSize(-1);
-    });
-    els.sizeUp.addEventListener("click", function () {
-      stepTextSize(1);
-    });
-    els.sizeValue.addEventListener("click", function () {
-      setTextSize(1);
-    });
-    els.widthRange.addEventListener("input", function () {
-      setMeasure(els.widthRange.value, false);
-    });
-    els.widthRange.addEventListener("change", function () {
-      setMeasure(els.widthRange.value, true);
-    });
     document.addEventListener("click", function (ev) {
       var btn = ev.target.closest("[data-action='toggle-sidebar']");
       if (!btn) return;
@@ -148,19 +112,15 @@
       if (ev.key === "Escape") {
         setSidebar(false);
         els.moreMenu.open = false;
-        els.warmMenu.open = false;
         if (els.bookmarkMenu) els.bookmarkMenu.open = false;
+        if (window.ReaderAppearance) window.ReaderAppearance.close();
       }
       if (ev.key === "/" && !isTypingIntoField(ev.target)) {
         ev.preventDefault();
         focusJump();
       }
     });
-    syncThemeButton();
-    syncWarmButton();
     syncAlignButtons();
-    syncTextPrefs();
-    syncMeasure();
     setSidebarRail(document.documentElement.getAttribute("data-sidebar") === "collapsed");
   }
 

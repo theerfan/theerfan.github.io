@@ -41,15 +41,19 @@
     return document.documentElement.style.getPropertyValue("--warmth") || "0";
   }
 
-  /* Theme, warm text, reading font and text size, as the frame applies them. */
+  /* Theme, palette, accent, reading font, text size and line spacing, as the frame applies them. */
   function look() {
     const root = document.documentElement;
     return {
       type: "theme",
       theme: theme(),
+      palette: root.getAttribute("data-palette") || "",
+      accent: root.style.getPropertyValue("--accent") || "",
+      accentInk: root.style.getPropertyValue("--accent-ink") || "",
       warmth: warmth(),
       font: root.getAttribute("data-font") || "",
-      scale: root.style.getPropertyValue("--text-scale") || ""
+      scale: root.style.getPropertyValue("--text-scale") || "",
+      lineHeight: root.style.getPropertyValue("--line-height") || ""
     };
   }
 
@@ -256,13 +260,12 @@
     }
   });
 
-  /* Live theme: follow the reader's data-theme, data-font and the --warmth and
-     --text-scale inline styles into the frame. */
+  /* Live theme: follow the reader's data-theme, data-palette, data-font and inline style vars into the frame. */
   new MutationObserver(function () {
     send(look());
   }).observe(document.documentElement, {
     attributes: true,
-    attributeFilter: ["data-theme", "data-font", "style"]
+    attributeFilter: ["data-theme", "data-palette", "data-font", "style"]
   });
 
   global.ReaderFrame = {
