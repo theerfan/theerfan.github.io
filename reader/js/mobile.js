@@ -115,9 +115,9 @@
 
   function renderOutline(route, outline) {
     state.outline = outline && outline.length ? outline : null;
-    /* Wikipedia and web pages: the file list already is the article's contents. */
+    /* Wikipedia, web pages and Gemini reports: the file list already is the document's contents. */
     els.tabs.querySelector('[data-tab="files"]').textContent =
-      route.view === "wiki" || route.view === "web" ? "Contents" : route.view === "raypeat" ? "Articles" : route.view === "substack" || route.view === "aaronson" ? "Posts" : "Files";
+      route.view === "wiki" || route.view === "web" || route.view === "gemini" ? "Contents" : route.view === "raypeat" ? "Articles" : route.view === "substack" || route.view === "aaronson" ? "Posts" : "Files";
     els.tabs.hidden = !(state.outline || global.ReaderFavorites);
     if (!state.outline) {
       els.outline.innerHTML = "";

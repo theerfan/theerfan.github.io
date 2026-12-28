@@ -2117,3 +2117,169 @@ html.lb-open { overscroll-behavior: none; }
 @media print {
   .reader-img-invert-btn, .theme-popover, .screen-light-overlay { display: none !important; }
 }
+
+/* ---- Gemini shared reports & conversations (js/gemini.js) ---- */
+.doc-gemini .gm-head h1 { margin-bottom: 0.25em; }
+.doc-gemini .gm-meta {
+  color: var(--muted);
+  font-family: var(--ui);
+  font-size: 0.88rem;
+  margin: 0.2em 0 0;
+}
+.doc-gemini .gm-source {
+  color: var(--muted);
+  font-family: var(--ui);
+  font-size: 0.8rem;
+  margin: 0.3em 0 1.6em;
+  overflow-wrap: anywhere;
+}
+.doc-gemini .gm-body table,
+.doc-gemini .gm-answer table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+.doc-gemini .gm-cite {
+  font-family: var(--ui);
+  font-size: 0.72em;
+  line-height: 0;
+  margin-left: 0.12em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.doc-gemini .gm-cite a {
+  color: var(--accent-ink);
+  text-decoration: none;
+}
+.doc-gemini .gm-cite a:hover { text-decoration: underline; }
+
+.doc-gemini .gm-figure {
+  margin: 1.8em 0;
+  padding: 14px 16px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--card);
+}
+.doc-gemini .gm-figure-embed {
+  padding: 0;
+  overflow: hidden;
+}
+.doc-gemini .gm-fig-title {
+  font-family: var(--ui);
+  font-size: 0.98rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ink);
+  margin: 0 0 0.7em;
+}
+.doc-gemini .gm-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+.doc-gemini .gm-fig-cap {
+  font-family: var(--ui);
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--muted);
+  margin-top: 0.75em;
+}
+.doc-gemini .gm-frame {
+  display: block;
+  width: 100%;
+  height: 460px;
+  border: 0;
+  background: transparent;
+}
+
+.doc-gemini .gm-prompt {
+  margin: 1.4em 0 0.8em;
+  padding: 12px 14px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 10px 10px 0;
+  background: var(--sidebar);
+}
+.doc-gemini .gm-prompt-label {
+  display: block;
+  font-family: var(--ui);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.doc-gemini .gm-prompt p { margin: 0; }
+
+.doc-gemini .gm-refs {
+  margin-top: 2.6em;
+  padding-top: 0.6em;
+  border-top: 1px solid var(--rule);
+}
+.doc-gemini .gm-ref-list {
+  padding-left: 1.8em;
+  font-family: var(--ui);
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+.doc-gemini .gm-ref-list li {
+  margin: 0.4em 0;
+  overflow-wrap: anywhere;
+}
+.doc-gemini .gm-ref-list li:target {
+  background: var(--status-bg);
+  border-radius: 6px;
+  padding: 2px 6px;
+  margin-left: -6px;
+}
+.doc-gemini .gm-ref-host {
+  color: var(--muted);
+  font-size: 0.82em;
+}
+
+.gm-paste {
+  margin-top: 1.2em;
+  padding-top: 1em;
+  border-top: 1px solid var(--rule);
+}
+.gm-paste-label {
+  margin: 0 0 8px;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+.gm-paste-input {
+  width: 100%;
+  font: inherit;
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  padding: 10px 12px;
+  resize: vertical;
+  outline: none;
+}
+.gm-paste-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.16);
+}
+.gm-paste-actions {
+  margin-top: 8px;
+}
+.gm-paste-btn {
+  font: inherit;
+  font-family: var(--ui);
+  font-size: 0.88rem;
+  font-weight: 600;
+  padding: 8px 16px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--paper);
+  cursor: pointer;
+}
+.gm-paste-btn:hover { filter: brightness(1.06); }
+.gm-paste-btn:disabled { opacity: 0.6; cursor: default; }
+

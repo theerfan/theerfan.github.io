@@ -526,12 +526,19 @@
     if (owner === "~aaronson" && window.ReaderAaronson) {
       return ReaderAaronson.routeFromParts(parts.slice(1), anchor);
     }
+    /* #/~gemini/<shareId> or #/~gemini/~s/<code>: Gemini shared reports (js/gemini.js). */
+    if (owner === "~gemini" && window.ReaderGemini) {
+      const gm = ReaderGemini.routeFromParts(parts.slice(1), anchor);
+      if (gm) return gm;
+    }
     /* #/~web/<encoded URL>: any web page (js/web.js). */
     if (owner === "~web" && /^https?:\/\//i.test(repo || "")) {
       const rp = window.ReaderRayPeat ? ReaderRayPeat.pathForUrl(repo) : null;
       if (rp !== null) return { view: "raypeat", path: rp, anchor: anchor };
       const sa = window.ReaderAaronson ? ReaderAaronson.routeForUrl(repo, anchor) : null;
       if (sa) return sa;
+      const gm = window.ReaderGemini ? ReaderGemini.routeForUrl(repo, anchor) : null;
+      if (gm) return gm;
       const ss = window.ReaderSubstack ? ReaderSubstack.parseUrl(repo) : null;
       if (ss && ss.kind === "id") return { view: "substack", id: ss.id, anchor: anchor };
       if (ss) return { view: "substack", host: ss.host, slug: ss.kind === "post" ? ss.slug : "", anchor: anchor };
@@ -1264,6 +1271,7 @@
     if (route.view === "raypeat") return "~raypeat/" + String(route.path || "").toLowerCase();
     if (route.view === "substack") return "~substack/" + (route.id ? "~id/" + route.id : route.host + "/" + (route.slug || ""));
     if (route.view === "aaronson") return "~aaronson/" + (route.id ? "p/" + route.id : "index/" + [route.cat, route.year, route.q].join("/"));
+    if (route.view === "gemini") return "~gemini/" + (route.id || (route.kind + "/" + (route.code || "")));
     return [route.owner, route.repo, route.path].join("/").toLowerCase();
   }
 
@@ -1867,6 +1875,113 @@
     announce(route, outline, { title: p.title, source: AA.name });
   }
 
+  /* Gemini shared reports and conversations (js/gemini.js): the sidebar holds the
+     document's table of contents. */
+  function showGeminiChrome(route, title, url) {
+    document.body.classList.remove("view-catalog");
+    document.body.classList.add("view-repo");
+    els.catalog.hidden = true;
+    els.repo.hidden = false;
+    els.githubLink.hidden = false;
+    els.githubLink.href = url;
+    els.githubLink.textContent = "Open on Gemini";
+    els.crumb.innerHTML =
+      '<a class="crumb-up" href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer">Gemini</a>' +
+      '<span class="sep">/</span><span class="here">' + escapeHtml(title) + "</span>";
+    $("sidebarTitle").textContent = "Contents";
+    $("sidebarMeta").textContent = "gemini.google.com";
+    if (els.folderTools) els.folderTools.hidden = true;
+    els.truncated.hidden = true;
+    els.jumpInputBar.value = url;
+  }
+
+  function renderGeminiToc(route, outline) {
+    const GM = window.ReaderGemini;
+    els.fileList.innerHTML = (outline || [])
+      .map(function (o) {
+        return (
+          '<li class="toc-item" style="--depth:' + Math.max(0, o.level - 1) + '"><a class="file-link" href="' +
+          GM.hashForRoute(route, o.id) + '">' + escapeHtml(o.text) + "</a></li>"
+        );
+      })
+      .join("");
+  }
+
+  function geminiError(title, err, url, route) {
+    const GM = window.ReaderGemini;
+    showArticleMessage(title, (err && err.message) || "Couldn\u2019t load this Gemini shared report.", "error");
+    const box = els.article.querySelector(".article-msg");
+    if (box) {
+      const more = document.createElement("p");
+      const link = document.createElement("a");
+      link.href = url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "Open it on Gemini";
+      more.appendChild(link);
+      box.appendChild(more);
+      if (err && err.geminiPasteable && GM && GM.pasteBox) {
+        box.appendChild(GM.pasteBox(route, function () {
+          state.renderedDoc = "";
+          onRoute();
+        }));
+      }
+    }
+    state.renderedDoc = "";
+    showStatus("");
+  }
+
+  async function renderGemini(route) {
+    const GM = window.ReaderGemini;
+    const origUrl = GM.shareUrl(route);
+    state.meta = null;
+    state.files = [];
+    state.framed = false;
+    showGeminiChrome(route, "Shared report", origUrl);
+    setTitle(["Gemini", "Reader"]);
+    els.fileList.innerHTML = "";
+    showStatus("Loading shared report from Gemini\u2026");
+
+    let page;
+    try {
+      page = await GM.render(route);
+    } catch (err) {
+      if (state.route !== route) return;
+      geminiError("Couldn\u2019t open the Gemini report", err, origUrl, route);
+      announce(route, null, { title: "Gemini", source: "Gemini" });
+      return;
+    }
+    if (state.route !== route) return; /* navigated away meanwhile */
+
+    /* Short share.gemini.google / g.co link resolved to canonical share ID:
+       canonicalize the URL so bookmarks, favorites and resume share one address. */
+    if (!route.id && page.canonicalId) {
+      redirectTo(GM.hashFor(page.canonicalId, route.anchor));
+      return;
+    }
+
+    showGeminiChrome(route, page.title, page.url || origUrl);
+    setTitle([page.title, "Gemini", "Reader"]);
+    els.article.innerHTML = "";
+    const body = document.createElement("div");
+    body.className = "markdown-body doc-html doc-web doc-gemini";
+    while (page.wrap.firstChild) body.appendChild(page.wrap.firstChild);
+    els.article.appendChild(body);
+    if (window.ReaderInk) ReaderInk.scan(body);
+    ReaderDoc.fitMath(body);
+    let outline = null;
+    try {
+      outline = ReaderDoc.outline(body);
+    } catch (e) {
+      outline = null;
+    }
+    renderGeminiToc(route, outline);
+    state.renderedDoc = docKey(route);
+    showStatus(page.from === "stale" ? "Offline: showing the copy from your last visit." : "");
+    scrollDocTo(route.anchor, false);
+    announce(route, outline, { title: page.title, source: "Gemini" });
+  }
+
   async function renderWiki(route) {
     const title = route.title.replace(/_/g, " ");
     state.meta = null;
@@ -1918,7 +2033,7 @@
 
       /* Same document, different #anchor: just scroll. */
       if (
-        (route.view === "file" || route.view === "wiki" || route.view === "web" || route.view === "raypeat" || route.view === "substack" || (route.view === "aaronson" && route.id)) &&
+        (route.view === "file" || route.view === "wiki" || route.view === "web" || route.view === "raypeat" || route.view === "substack" || (route.view === "aaronson" && route.id) || route.view === "gemini") &&
         previous &&
         previous.view === route.view &&
         state.renderedDoc === docKey(route)
@@ -1958,6 +2073,11 @@
       if (route.view === "aaronson") {
         state.scopedFolder = "";
         await renderAaronson(route);
+        return;
+      }
+      if (route.view === "gemini") {
+        state.scopedFolder = "";
+        await renderGemini(route);
         return;
       }
 

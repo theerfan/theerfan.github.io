@@ -193,6 +193,9 @@
       /* And Scott Aaronson's blog (js/aaronson.js), including the old scottaaronson.com/blog. */
       const sa = global.ReaderAaronson ? global.ReaderAaronson.hashForUrl(href) : "";
       if (sa) return { kind: "route", hash: sa };
+      /* And Gemini shared reports (js/gemini.js). */
+      const gm = global.ReaderGemini ? global.ReaderGemini.hashForUrl(href) : "";
+      if (gm) return { kind: "route", hash: gm };
       if (/^(https?:|mailto:|\/\/)/i.test(href)) return { kind: "external", url: href };
       return { kind: "none" };
     }
