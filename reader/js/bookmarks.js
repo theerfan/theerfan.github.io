@@ -71,6 +71,9 @@
     if (parts[0] === "~gemini") {
       return { title: "Gemini Report", source: "Gemini" };
     }
+    if (parts[0] === "~local") {
+      return { title: "Local file", source: "This device" };
+    }
     if (parts[0] === "~substack") {
       const slug = parts[3] || parts[2] || parts[1] || "Post";
       return { title: slug.replace(/-/g, " "), source: parts[1] || "Substack" };
@@ -894,6 +897,7 @@
       d.view === "wiki" ||
       d.view === "web" ||
       d.view === "gemini" ||
+      d.view === "local" ||
       (d.view === "raypeat" && !!r.path) ||
       (d.view === "substack" && !!r.slug) ||
       (d.view === "aaronson" && !!r.id)
@@ -905,6 +909,7 @@
     if (d.view === "raypeat") return global.ReaderRayPeat.hashFor(r.path);
     if (d.view === "aaronson") return global.ReaderAaronson.hashFor(r.id);
     if (d.view === "gemini") return global.ReaderGemini.hashForRoute(r, "");
+    if (d.view === "local") return global.ReaderLocal.hashFor(r.id);
     if (d.view === "substack") return global.ReaderSubstack.hashFor(r.host, r.slug);
     if (d.view === "wiki") return global.ReaderWiki.hashFor(r.lang, r.title);
     if (d.view === "web") return global.ReaderWeb.hashFor(r.url);

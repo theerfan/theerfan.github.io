@@ -670,7 +670,7 @@
         }
         let url;
         try {
-          url = new URL(href, base).href;
+          url = new URL(href, base || undefined).href;
         } catch (e) {
           link.remove();
           return;
@@ -701,7 +701,7 @@
       scripts.map(async function (s) {
         let url;
         try {
-          url = new URL(s.getAttribute("src"), base).href;
+          url = new URL(s.getAttribute("src"), base || undefined).href;
         } catch (e) {
           s.remove();
           return;
@@ -729,6 +729,15 @@
   }
 
   function docBase(doc, ctx) {
+    if (ctx.local) {
+      const own = doc.querySelector("base[href]");
+      let base = "";
+      if (own && /^https?:\/\//i.test(own.getAttribute("href") || "")) {
+        base = own.getAttribute("href");
+      }
+      doc.querySelectorAll("base").forEach(function (b) { b.remove(); });
+      return base;
+    }
     if (ctx.web) {
       /* A web page (js/web.js): its own address, or its <base>. */
       const own = doc.querySelector("base[href]");
@@ -805,13 +814,19 @@
     const title = docTitle(doc);
     dropTrackers(doc);
     const scripted = needsScripts(doc);
-    /* Web pages (js/web.js) always offer Reader style, script-free ones too: their
-       site header, menus and footer are not part of the article. */
-    if (scripted || ctx.web) {
+    /* Web pages (js/web.js) and local HTML files (js/local.js) always offer
+       Reader / Original style toggling in the ⋯ menu. */
+    if (scripted || ctx.web || ctx.local) {
       /* Reader style (js/restyle.js): the article re-rendered like any note. */
       const R = global.ReaderRestyle;
-      const plan = R ? R.plan(doc, ctx, options.sourceText || text) : null;
+      const plan = R ? R.plan(doc, ctx, options.sourceText || text, { scripted: scripted }) : null;
       if (plan && plan.mode === "reader") {
+        /* For script-free local HTML reports without a web canonical URL, inline
+           rendering preserves the whole document in Reader typography without
+           discarding sections that article extraction might skip. */
+        if (ctx.local && !scripted && !plan.adapter && !plan.page.url) {
+          return renderInline(doc, ctx, title);
+        }
         try {
           const article = await R.article(doc, ctx, plan);
           if (article) {
@@ -823,7 +838,7 @@
           console.warn("Reader style failed; showing the original page", e);
         }
       }
-      if (scripted) return renderFramed(doc, ctx, title);
+      if (scripted || (ctx.local && plan && plan.mode === "original")) return renderFramed(doc, ctx, title);
     }
     return renderInline(doc, ctx, title);
   }

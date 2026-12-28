@@ -101,7 +101,8 @@
   }
 
   /* Which adapter applies, the remembered key and the mode to render in. */
-  function plan(doc, ctx, text) {
+  function plan(doc, ctx, text, opts) {
+    opts = opts || {};
     const page = makePage(doc, ctx, text);
     let adapter = null;
     for (let i = 0; i < adapters.length && !adapter; i++) {
@@ -114,13 +115,16 @@
     const host = hostOf(page.url);
     const key = adapter
       ? "site:" + adapter.id
-      : host
-        ? "host:" + host
-        : "doc:" + [ctx.owner, ctx.repo, ctx.path].join("/").toLowerCase();
+      : ctx.local
+        ? "local:" + ctx.local
+        : host
+          ? "host:" + host
+          : "doc:" + [ctx.owner, ctx.repo, ctx.path].join("/").toLowerCase();
     const stored = readModes()[key];
     const web = !!(adapter || host);
-    const mode = stored === "reader" || stored === "original" ? stored : web ? "reader" : "original";
-    const result = { key: key, mode: mode, adapter: adapter, page: page, name: adapter ? adapter.name : host };
+    const defaultMode = ctx.local && !opts.scripted ? "reader" : web ? "reader" : "original";
+    const mode = stored === "reader" || stored === "original" ? stored : defaultMode;
+    const result = { key: key, mode: mode, adapter: adapter, page: page, name: adapter ? adapter.name : ctx.local ? "Local file" : host };
     state.current = { path: ctx.path, key: key, mode: mode, name: result.name };
     return result;
   }
@@ -512,7 +516,7 @@
     const group = document.getElementById("pageStyle");
     if (!group) return;
     const cur = state.current;
-    const show = !!(cur && route && ((route.view === "file" && route.path === cur.path) || (route.view === "web" && route.url === cur.path) || (route.view === "raypeat" && route.path && global.ReaderRayPeat && global.ReaderRayPeat.articleUrl(route.path) === cur.path) || (route.view === "substack" && route.slug && global.ReaderSubstack && global.ReaderSubstack.postUrl(route.host, route.slug) === cur.path)));
+    const show = !!(cur && route && ((route.view === "file" && route.path === cur.path) || (route.view === "web" && route.url === cur.path) || (route.view === "local" && route.id === cur.path) || (route.view === "raypeat" && route.path && global.ReaderRayPeat && global.ReaderRayPeat.articleUrl(route.path) === cur.path) || (route.view === "substack" && route.slug && global.ReaderSubstack && global.ReaderSubstack.postUrl(route.host, route.slug) === cur.path)));
     group.hidden = !show;
     if (!show) return;
     const label = document.getElementById("pageStyleLabel");
@@ -552,7 +556,7 @@
   );
   document.addEventListener("reader:view", function (ev) {
     const d = ev.detail || {};
-    if (d.view !== "file" && d.view !== "web" && d.view !== "raypeat" && d.view !== "substack") state.current = null;
+    if (d.view !== "file" && d.view !== "web" && d.view !== "local" && d.view !== "raypeat" && d.view !== "substack") state.current = null;
     paintMenu(d.route);
   });
 

@@ -296,7 +296,7 @@
   /* Which views are documents with a reading position. */
   function isDoc(d) {
     const v = d && d.view;
-    if (v === "file" || v === "wiki" || v === "web" || v === "gemini") return true;
+    if (v === "file" || v === "wiki" || v === "web" || v === "gemini" || v === "local") return true;
     if (v === "substack") return !!(d.route && d.route.slug);
     if (v === "aaronson") return !!(d.route && d.route.id);
     return v === "raypeat" && !!(d.route && d.route.path);

@@ -531,6 +531,10 @@
       const gm = ReaderGemini.routeFromParts(parts.slice(1), anchor);
       if (gm) return gm;
     }
+    /* #/~local/<id>: HTML, Markdown, or text file opened from this device (js/local.js). */
+    if (owner === "~local" && window.ReaderLocal && repo) {
+      return { view: "local", id: repo, anchor: anchor };
+    }
     /* #/~web/<encoded URL>: any web page (js/web.js). */
     if (owner === "~web" && /^https?:\/\//i.test(repo || "")) {
       const rp = window.ReaderRayPeat ? ReaderRayPeat.pathForUrl(repo) : null;
@@ -1272,6 +1276,7 @@
     if (route.view === "substack") return "~substack/" + (route.id ? "~id/" + route.id : route.host + "/" + (route.slug || ""));
     if (route.view === "aaronson") return "~aaronson/" + (route.id ? "p/" + route.id : "index/" + [route.cat, route.year, route.q].join("/"));
     if (route.view === "gemini") return "~gemini/" + (route.id || (route.kind + "/" + (route.code || "")));
+    if (route.view === "local") return "~local/" + (route.id || "");
     return [route.owner, route.repo, route.path].join("/").toLowerCase();
   }
 
@@ -1982,6 +1987,92 @@
     announce(route, outline, { title: page.title, source: "Gemini" });
   }
 
+  /* Local file opened from the user's device (js/local.js). */
+  function showLocalChrome(title, metaLabel) {
+    document.body.classList.remove("view-catalog");
+    document.body.classList.add("view-repo");
+    els.catalog.hidden = true;
+    els.repo.hidden = false;
+    els.githubLink.hidden = true;
+    els.crumb.innerHTML =
+      '<a class="crumb-up" href="#/">Device</a><span class="sep">/</span><span class="here">' +
+      escapeHtml(title) + "</span>";
+    $("sidebarTitle").textContent = "Contents";
+    $("sidebarMeta").textContent = metaLabel || "From this device";
+    if (els.folderTools) els.folderTools.hidden = true;
+    els.truncated.hidden = true;
+    els.jumpInputBar.value = "";
+  }
+
+  function renderLocalToc(id, outline) {
+    els.fileList.innerHTML = (outline || [])
+      .map(function (o) {
+        return (
+          '<li class="toc-item" style="--depth:' + Math.max(0, o.level - 1) + '"><a class="file-link" href="' +
+          ReaderLocal.hashFor(id, o.id) + '">' + escapeHtml(o.text) + "</a></li>"
+        );
+      })
+      .join("");
+  }
+
+  async function renderLocal(route) {
+    const L = window.ReaderLocal;
+    state.meta = null;
+    state.files = [];
+    state.framed = false;
+    showLocalChrome("Local file", "From this device");
+    setTitle(["Local file", "Reader"]);
+    els.fileList.innerHTML = "";
+    showStatus("Opening file from device\u2026");
+
+    let page;
+    try {
+      page = await L.render(route.id);
+    } catch (err) {
+      if (state.route !== route) return;
+      showArticleMessage("Couldn\u2019t open this file", (err && err.message) || "This file isn\u2019t available on this device.", "error");
+      const box = els.article.querySelector(".article-msg");
+      if (box) {
+        const p = document.createElement("p");
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "gm-paste-btn";
+        btn.textContent = "Open a file from this device";
+        btn.addEventListener("click", function () { L.pickFile(); });
+        p.appendChild(btn);
+        box.appendChild(p);
+      }
+      state.renderedDoc = "";
+      showStatus("");
+      announce(route, null, { title: "Local file", source: "This device" });
+      return;
+    }
+    if (state.route !== route) return;
+
+    const framed = page.wrap.hasAttribute("data-doc-framed");
+    showLocalChrome(page.title, page.metaLabel);
+    setTitle([page.title, "This device", "Reader"]);
+    els.article.innerHTML = "";
+    const body = document.createElement("div");
+    body.className = "markdown-body doc-local" + (page.kind === "html" ? " doc-html" : "") + (framed ? " doc-framed" : "");
+    while (page.wrap.firstChild) body.appendChild(page.wrap.firstChild);
+    els.article.appendChild(body);
+    state.framed = framed;
+    if (!framed && window.ReaderInk) ReaderInk.scan(body);
+    if (!framed) ReaderDoc.fitMath(body);
+    let outline = null;
+    try {
+      outline = framed ? JSON.parse(page.wrap.getAttribute("data-doc-outline") || "null") : ReaderDoc.outline(body);
+    } catch (e) {
+      outline = null;
+    }
+    renderLocalToc(route.id, outline);
+    state.renderedDoc = docKey(route);
+    showStatus("");
+    scrollDocTo(route.anchor, false);
+    announce(route, outline, { title: page.title, source: "This device" });
+  }
+
   async function renderWiki(route) {
     const title = route.title.replace(/_/g, " ");
     state.meta = null;
@@ -2033,7 +2124,7 @@
 
       /* Same document, different #anchor: just scroll. */
       if (
-        (route.view === "file" || route.view === "wiki" || route.view === "web" || route.view === "raypeat" || route.view === "substack" || (route.view === "aaronson" && route.id) || route.view === "gemini") &&
+        (route.view === "file" || route.view === "wiki" || route.view === "web" || route.view === "raypeat" || route.view === "substack" || (route.view === "aaronson" && route.id) || route.view === "gemini" || route.view === "local") &&
         previous &&
         previous.view === route.view &&
         state.renderedDoc === docKey(route)
@@ -2078,6 +2169,11 @@
       if (route.view === "gemini") {
         state.scopedFolder = "";
         await renderGemini(route);
+        return;
+      }
+      if (route.view === "local") {
+        state.scopedFolder = "";
+        await renderLocal(route);
         return;
       }
 

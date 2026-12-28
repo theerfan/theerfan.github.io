@@ -75,7 +75,7 @@
     return [
       '<meta charset="utf-8">',
       '<meta name="viewport" content="width=device-width, initial-scale=1">',
-      '<base href="' + escapeAttr(baseHref) + '">',
+      baseHref ? '<base href="' + escapeAttr(baseHref) + '">' : "",
       '<script src="' + escapeAttr(asset("ink.js")) + '"></script>',
       '<script src="' + escapeAttr(asset("frame.js")) + '" data-host-origin="' +
         escapeAttr(global.location.origin) + '"></script>',
@@ -203,7 +203,11 @@
     const target = global.ReaderDoc.resolveHref(ctx, href);
     if (target.kind === "anchor") {
       if (!target.id) return;
-      const hash = global.ReaderDoc.hashFor(ctx.owner, ctx.repo, ctx.path, target.id);
+      const hash = ctx.local && global.ReaderLocal
+        ? global.ReaderLocal.hashFor(ctx.local, target.id)
+        : ctx.web && global.ReaderWeb
+          ? global.ReaderWeb.hashFor(ctx.web, target.id)
+          : global.ReaderDoc.hashFor(ctx.owner, ctx.repo, ctx.path, target.id);
       if (global.history && global.history.replaceState) global.history.replaceState(null, "", hash);
       scrollTo(target.id, true);
     } else if (target.kind === "route") {

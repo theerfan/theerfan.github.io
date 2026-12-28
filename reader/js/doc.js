@@ -128,7 +128,7 @@
   }
 
   function rewriteMedia(wrap, ctx) {
-    if (ctx.web) return; /* web pages: already absolute (js/web.js) */
+    if (ctx.web || ctx.local) return; /* web pages & device files: keep their own/absolute URLs */
     const attrs = [
       ["img", "src"],
       ["source", "src"],
@@ -199,6 +199,7 @@
       if (/^(https?:|mailto:|\/\/)/i.test(href)) return { kind: "external", url: href };
       return { kind: "none" };
     }
+    if (ctx.local) return { kind: "none" };
     const hashIdx = href.indexOf("#");
     const frag = hashIdx === -1 ? "" : safeDecode(href.slice(hashIdx + 1));
     const resolved = resolveRepoPath(ctx, href);
@@ -237,6 +238,7 @@
   }
 
   function hashHere(ctx, id) {
+    if (ctx.local && global.ReaderLocal) return global.ReaderLocal.hashFor(ctx.local, id);
     return ctx.web && global.ReaderWeb ? global.ReaderWeb.hashFor(ctx.web, id) : hashFor(ctx.owner, ctx.repo, ctx.path, id);
   }
 

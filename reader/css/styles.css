@@ -2283,3 +2283,99 @@ html.lb-open { overscroll-behavior: none; }
 .gm-paste-btn:hover { filter: brightness(1.06); }
 .gm-paste-btn:disabled { opacity: 0.6; cursor: default; }
 
+/* ---- Local files from device (js/local.js) ---- */
+.open-file-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 12px;
+}
+.open-file-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  padding: 8px 14px;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+}
+.open-file-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+.open-file-btn svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+.open-file-hint {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.more-panel .menu-action-btn {
+  width: 100%;
+  text-align: left;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font: inherit;
+  font-size: 0.88rem;
+  color: var(--ink);
+  cursor: pointer;
+}
+.more-panel .menu-action-btn:hover { background: var(--sidebar); }
+
+.local-card-top {
+  display: flex;
+  align-items: center;
+  margin-bottom: 2px;
+}
+
+.local-drop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 118, 110, 0.14);
+  backdrop-filter: blur(2px);
+  pointer-events: none;
+}
+.local-drop-overlay[hidden] { display: none; }
+.local-drop-box {
+  padding: 22px 28px;
+  border: 2px dashed var(--accent);
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--ink);
+  font-family: var(--ui);
+  font-size: 1rem;
+  font-weight: 600;
+  box-shadow: var(--shadow);
+}
+
+@media (max-width: 800px) and (pointer: coarse) {
+  .open-file-btn { padding: 10px 16px; font-size: 0.94rem; }
+  .more-panel .menu-action-btn { padding: 11px 12px; font-size: 0.95rem; }
+}
+
+@media print {
+  .open-file-row, .local-drop-overlay, .local-toast { display: none !important; }
+}
+
+

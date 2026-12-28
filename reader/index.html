@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github-dark.min.css">
   <link rel="stylesheet" href="css/doc.css?v=19">
-  <link rel="stylesheet" href="css/styles.css?v=30">
+  <link rel="stylesheet" href="css/styles.css?v=31">
   <script src="js/prefs.js?v=18"></script>
 </head>
 <body>
@@ -60,6 +60,7 @@
               <button type="button" data-style="original" aria-pressed="false" title="The page as its site designed it, with its interactive parts">Original</button>
             </div>
           </div>
+          <button type="button" class="menu-action-btn" id="openFileMenuBtn">Open file from device…</button>
           <a id="githubLink" hidden href="#" target="_blank" rel="noopener noreferrer">GitHub</a>
           <a href="#/">Catalog</a>
           <a href="/">Home</a>
@@ -95,6 +96,13 @@
         <form class="jump jump-hero" id="jumpForm" action="#" method="get" role="search">
           <input id="jumpInput" type="search" placeholder="owner/repo, GitHub URL, en.wikipedia.org/wiki/… or any web link" enterkeyhint="go" autocomplete="off" spellcheck="false" aria-label="Open a GitHub repository, folder, Wikipedia article or web page">
           <p class="jump-error" id="jumpError" hidden></p>
+          <div class="open-file-row">
+            <button type="button" class="open-file-btn" id="openFileBtn">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 1.75H4.25A1.25 1.25 0 0 0 3 3v10a1.25 1.25 0 0 0 1.25 1.25h7.5A1.25 1.25 0 0 0 13 13V5.25L9.5 1.75z"/><path d="M9.25 1.75V5.5H13"/><path d="M8 11.25V7.5M6.25 9.25L8 7.5l1.75 1.75"/></svg>
+              <span>Open file from device</span>
+            </button>
+            <span class="open-file-hint">HTML, Markdown, or text — stays on this device</span>
+          </div>
         </form>
         <h2 class="saved-heading">Saved libraries</h2>
         <div class="repo-grid" id="repoList"></div>
@@ -221,12 +229,12 @@
   <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.7/dist/purify.min.js"></script>
   <script src="js/github.js?v=12"></script>
-  <script src="js/doc.js?v=22"></script>
+  <script src="js/doc.js?v=23"></script>
   <script src="js/ink.js?v=13"></script>
-  <script src="js/frame-host.js?v=20"></script>
+  <script src="js/frame-host.js?v=21"></script>
   <script src="js/markdown.js?v=12"></script>
-  <script src="js/html.js?v=21"></script>
-  <script src="js/restyle.js?v=4"></script>
+  <script src="js/html.js?v=22"></script>
+  <script src="js/restyle.js?v=5"></script>
   <script src="js/restyle-sites.js?v=1"></script>
   <script src="js/wiki.js?v=2"></script>
   <script src="js/web.js?v=5"></script>
@@ -234,13 +242,14 @@
   <script src="js/substack.js?v=1"></script>
   <script src="js/aaronson.js?v=2"></script>
   <script src="js/gemini.js?v=1"></script>
-  <script src="js/favorites.js?v=7"></script>
-  <script src="js/resume.js?v=5"></script>
-  <script src="js/bookmarks.js?v=2"></script>
+  <script src="js/local.js?v=1"></script>
+  <script src="js/favorites.js?v=8"></script>
+  <script src="js/resume.js?v=6"></script>
+  <script src="js/bookmarks.js?v=3"></script>
   <script src="js/lightbox.js?v=1"></script>
   <script src="js/invert.js?v=1"></script>
   <script src="js/appearance.js?v=1"></script>
-  <script src="js/mobile.js?v=7"></script>
-  <script src="js/app.js?v=31"></script>
+  <script src="js/mobile.js?v=8"></script>
+  <script src="js/app.js?v=32"></script>
 </body>
 </html>
