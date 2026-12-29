@@ -1,0 +1,345 @@
+:root {
+  --bg: #f9f9f7;
+  --panel: #fff;
+  --panel-2: #f2f3f6;
+  --text: #20232d;
+  --line: #e0e2e8;
+  --muted: #656976;
+  --accent: #ec6329;
+  --text-accent: #ad3b0b;
+  --danger: #ba292e;
+  --shadow: 0 2px 5px #191f3008, 0 5px 20px #191f3012;
+  font: 14px/1.4 system-ui, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  accent-color: var(--accent);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; overflow: hidden; overscroll-behavior: none; }
+main {
+  width: 100%; height: 100vh; height: 100dvh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+}
+button, input, textarea { font: inherit; color: inherit; }
+button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 9px 12px; border: 0; border-radius: 10px; cursor: pointer; background: transparent;
+  touch-action: manipulation; white-space: nowrap;
+}
+button:hover { background: var(--panel-2); }
+button:disabled { opacity: .42; cursor: default; }
+button.primary { background: var(--text); color: white; font-weight: 600; }
+button.primary:hover { background: #383f50; }
+button.danger { color: var(--danger); }
+button svg {
+  width: 17px; height: 17px; fill: none; stroke: currentColor;
+  stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
+}
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+dialog {
+  width: min(420px, 94vw); border-radius: 18px; border: 1px solid var(--line);
+  padding: 0; box-shadow: var(--shadow); color: inherit; overflow-wrap: anywhere;
+}
+dialog::backdrop { background: #1d203652; }
+.dialog-actions { display: flex; gap: 6px; justify-content: flex-end; }
+input[type=text] {
+  width: 100%; padding: 10px; border-radius: 9px; background: var(--bg);
+  border: 1px solid var(--line); margin-top: 5px;
+}
+.wb-toast, #warning {
+  display: flex; align-items: center; padding: 6px 12px; gap: 8px;
+  background: var(--panel); overflow-wrap: anywhere;
+}
+.wb-toast.err, #warning { color: var(--danger); }
+#warning {
+  position: fixed; top: 25%; left: 50%; transform: translateX(-50%); z-index: 100;
+  max-width: 95%; border: 1px solid; white-space: normal;
+}
+.ctx-menu {
+  position: fixed; min-width: 208px; background: var(--panel);
+  box-shadow: var(--shadow); border-radius: 14px; padding: 5px;
+  max-height: calc(100dvh - 16px); overflow: auto; border: 1px solid var(--line);
+}
+.ctx-menu > button { display: flex; justify-content: flex-start; width: 100%; }
+.ctx-sep { height: 1px; margin: 4px; background: var(--line); }
+.library {
+  height: 100%; overflow: auto; width: min(1130px, 100%); margin: auto;
+  padding: clamp(14px, 4vw, 58px) clamp(12px, 3vw, 38px) 50px;
+}
+header { display: flex; gap: 12px; align-items: center; }
+h1 { font-size: clamp(18px, 4vw, 30px); margin: 0 auto 0 0; letter-spacing: -.04em; }
+.library p { margin: 12px 0 28px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(276px, 100%), 1fr)); gap: 20px; }
+article, .start {
+  position: relative; min-width: 0; border-radius: 18px; overflow: hidden;
+  background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow);
+}
+.start { height: 180px; border: 1px dashed #959aaa; box-shadow: none; }
+article:hover { border-color: #a3a5ad; }
+.card-open { display: block; text-align: left; width: 100%; padding: 0 0 14px; }
+.card-open canvas { width: 100%; display: block; border-bottom: 1px solid var(--line); }
+.card-open strong, .card-open span {
+  display: block; text-overflow: ellipsis; overflow: hidden; margin: 12px 56px 0 16px;
+}
+.card-open span { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.card-menu { position: absolute; bottom: 18px; right: 10px; }
+.card-menu:hover { background: var(--line); }
+@media (max-width: 465px) {
+  header { gap: 4px; }
+  header img { display: none; }
+  header button { padding-inline: 8px; }
+}
+.focus-mode .wb-topbar { left: auto; }
+.focus-mode .wb-topbar > :not(.wb-full-btn) { display: none; }
+
+/* ---- Whiteboard Canvas View ---- */
+.wb-canvas-view {
+  position: relative; flex: 1; min-height: 0; width: 100%; height: 100%;
+  overflow: hidden; user-select: none; -webkit-user-select: none;
+}
+.wb-canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+  touch-action: none;
+}
+.wb-canvas.pan-cursor { cursor: grab; }
+.wb-canvas.pan-cursor.panning { cursor: grabbing; }
+.wb-canvas.draw-cursor { cursor: crosshair; }
+.wb-canvas.text-cursor { cursor: text; }
+
+.wb-overlays {
+  position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 2;
+}
+.wb-sticky-item {
+  position: absolute; left: 0; top: 0; pointer-events: auto;
+  border-radius: 10px; padding: 12px;
+  box-shadow: 0 6px 18px rgb(0 0 0 / .24);
+  border: 1px solid rgb(0 0 0 / .1);
+  color: #18181b; white-space: pre-wrap; overflow-wrap: anywhere;
+  cursor: move; touch-action: none; user-select: none;
+  min-height: 72px; line-height: 1.32;
+}
+.wb-sticky-item.empty { color: #52525b; font-style: italic; }
+.wb-text-item {
+  position: absolute; left: 0; top: 0; pointer-events: auto;
+  padding: 4px 6px; border-radius: 6px;
+  font-weight: 500; white-space: pre-wrap; line-height: 1.25;
+  cursor: move; touch-action: none; user-select: none;
+  max-width: 720px; overflow-wrap: anywhere;
+}
+.wb-text-item:hover { outline: 1px dashed color-mix(in srgb, var(--accent) 65%, transparent); }
+
+/* Floating Top Bar */
+.wb-topbar {
+  position: absolute; top: 10px; left: 10px; right: 10px; z-index: 10;
+  display: flex; align-items: center; gap: 3px;
+  padding: 4px 6px; border-radius: 16px;
+  background: color-mix(in srgb, var(--panel) 94%, transparent);
+  border: 1px solid color-mix(in srgb, var(--line) 85%, transparent);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  min-width: 0;
+}
+.ctx-menu.wb-menu { z-index: 97; max-width: calc(100vw - 16px); }
+.wb-workspace button, .wb-menu button { touch-action: manipulation; }
+.wb-topbar.wb-topbar-collapsed { left: auto; border-radius: 14px; }
+.wb-quick-tool {
+  flex: none; width: 40px; height: 38px; border-radius: 11px; padding: 0;
+  color: var(--text-accent, var(--accent));
+  background: color-mix(in srgb, var(--accent) 13%, var(--panel));
+  border: 1px solid color-mix(in srgb, var(--accent) 34%, transparent);
+}
+.wb-quick-tool:active { background: color-mix(in srgb, var(--accent) 27%, var(--panel)); }
+.wb-quick-tool svg { width: 20px; height: 20px; }
+.wb-canvas-view > .wb-toast {
+  position: absolute; top: 70px; left: 50%; transform: translateX(-50%); z-index: 9;
+  width: max-content; max-width: min(460px, calc(100% - 24px));
+  border-radius: 10px; border: 1px solid var(--line);
+  box-shadow: 0 6px 20px rgb(0 0 0 / .35);
+}
+.wb-topbar-title {
+  flex: 1; min-width: 60px; display: flex; flex-direction: column;
+  padding: 3px 6px; border-radius: 8px; cursor: pointer;
+  background: transparent; border: 0; text-align: left; align-items: flex-start; gap: 0;
+}
+.wb-topbar-title:hover { background: var(--panel-2); }
+.wb-topbar-title b {
+  font-size: 13.5px; font-weight: 600; color: var(--text); max-width: 100%;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.wb-topbar-title span {
+  font-size: 11px; color: var(--muted); max-width: 100%;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.wb-topbar .icon-btn { width: 38px; height: 38px; padding: 0; flex: none; border-radius: 9px; }
+.wb-topbar .icon-btn.on {
+  color: var(--text-accent, var(--accent));
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+.wb-light-btn span { display: none; }
+.has-screen-light .wb-light-btn {
+  color: var(--text-accent, var(--accent)); background: color-mix(in srgb, var(--accent) 13%, transparent);
+}
+.wb-topbar .icon-btn svg { width: 18px; height: 18px; }
+.wb-topbar .icon-btn:has(span) {
+  width: auto; padding: 0 10px; gap: 6px; font-size: 12px; font-weight: 550;
+}
+.wb-topbar .wb-light-btn span { display: inline; }
+.wb-top-sep { flex: none; height: 21px; width: 1px; background: var(--line); margin: 0 5px; }
+
+.wb-topbar-controls { display: inline-flex; align-items: center; gap: 2px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+
+/* Floating Bottom Dock (Color/Size Bar + Tool Pill) */
+.wb-bottom-dock {
+  position: absolute; left: 10px; right: 10px; bottom: max(12px, env(safe-area-inset-bottom)); z-index: 10;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  pointer-events: none;
+}
+.wb-dock-pill {
+  pointer-events: auto; max-width: 100%; min-width: 0;
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 8px; border-radius: 22px;
+  background: color-mix(in srgb, var(--panel) 95%, transparent);
+  border: 1px solid color-mix(in srgb, var(--line) 85%, transparent);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+.wb-dock-scroll {
+  display: inline-flex; align-items: center; gap: 6px;
+  overflow-x: auto; scrollbar-width: none; min-width: 0; padding: 2px;
+}
+.wb-dock-sep { width: 1px; height: 22px; background: var(--line); flex: none; }
+.wb-dock-ctrl { width: 34px; height: 36px; padding: 0; border-radius: 999px; flex: none; color: var(--muted); }
+.wb-dock-ctrl:hover { color: var(--text); }
+
+.wb-color-dot {
+  width: 30px; height: 30px; padding: 0; border-radius: 999px; flex: none;
+  border: 1.5px solid color-mix(in srgb, var(--text) 30%, transparent);
+  transition: transform .1s;
+}
+.wb-color-dot:hover { transform: scale(1.08); }
+.wb-color-dot.active { border: 2px solid var(--panel); outline: 2px solid var(--text); outline-offset: 0; }
+
+.wb-width-btn {
+  width: 34px; height: 34px; padding: 0; border-radius: 999px; flex: none;
+  border: 0; background: transparent; display: grid; place-items: center;
+}
+.wb-width-btn.active { box-shadow: inset 0 0 0 1.5px var(--accent); background: color-mix(in srgb, var(--accent) 20%, transparent); }
+.wb-width-btn span { border-radius: 999px; display: block; }
+
+.wb-tool-btn {
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 2px; padding: 5px 10px; border-radius: 14px; border: 0;
+  background: transparent; color: var(--muted); flex: none; min-width: 48px;
+}
+.wb-tool-btn:hover { background: var(--panel-2); color: var(--text); }
+.wb-tool-btn.active {
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+  color: var(--text-accent, var(--accent)); font-weight: 600;
+}
+.wb-tool-btn svg { width: 18px; height: 18px; }
+.wb-tool-btn span { font-size: 10px; line-height: 1.1; }
+
+.wb-mini-pill-btn {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 4px 8px; border-radius: 14px; border: 0; background: transparent;
+  color: var(--text);
+}
+.wb-mini-pill-btn:hover { background: var(--panel-2); }
+.wb-mini-swatch {
+  width: 20px; height: 20px; border-radius: 999px;
+  border: 1.5px solid color-mix(in srgb, var(--text) 35%, transparent);
+}
+
+/* Popover menu inside Whiteboard */
+.wb-popover-section { padding: 6px 10px 4px; font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.wb-seg-row { display: flex; gap: 5px; padding: 4px 8px 6px; }
+.wb-seg-btn {
+  flex: 1; padding: 5px 9px; border-radius: 7px; font-size: 12px;
+  border: 1px solid var(--line); background: var(--bg); color: var(--muted);
+}
+.wb-seg-btn.active {
+  border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, var(--bg));
+  color: var(--text); font-weight: 600;
+}
+
+/* Dialogs */
+.wb-dialog-body { display: grid; gap: 12px; padding: 14px 18px 8px; }
+.wb-dialog-body textarea {
+  width: 100%; min-height: 84px; padding: 9px 11px; border-radius: 9px;
+  border: 1px solid var(--line); background: var(--bg); color: var(--text);
+  outline: none; resize: vertical; font: 14px/1.45 inherit;
+}
+.wb-dialog-body textarea:focus { border-color: var(--accent); }
+.wb-chip-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+.wb-chip {
+  padding: 6px 12px; border-radius: 9px; font-size: 12.5px;
+  border: 1px solid var(--line); background: var(--bg); color: var(--muted);
+}
+.wb-chip.active {
+  border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--bg));
+  color: var(--text); font-weight: 600;
+}
+.wb-switch-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  font-size: 13.5px;
+}
+/* Color swatch menu */
+.wb-note-color-row { display: flex; gap: 8px; padding: 8px 10px; }
+.wb-note-swatch {
+  width: 28px; height: 28px; padding: 0; border-radius: 999px;
+  border: 1.5px solid var(--line);
+}
+.wb-note-swatch.active { border: 3px solid var(--accent); }
+
+@media (pointer: coarse) {
+  .wb-dialog-body input, .wb-dialog-body textarea { font-size: 16px; }
+}
+
+.wb-workspace { container: board / inline-size; }
+@container board (max-width: 860px) {
+  .wb-topbar .icon-btn:has(span) {
+    flex-direction: column; gap: 2px; padding: 0 5px; min-width: 45px;
+    font-size: 10px; line-height: 1.15;
+  }
+  .wb-top-sep { margin: 0 2px; }
+}
+@container board (width > 610px) {
+  /* Keep Undo and Redo beside the quick tool when both rows fit on one line. */
+  .wb-topbar-controls { display: contents; }
+  .wb-topbar > .wb-light-btn, .wb-redo-btn ~ * { order: 1; }
+  .wb-topbar .wb-full-btn { order: 2; }
+  .wb-redo-btn + .wb-top-sep { order: 0; }
+}
+@container board (max-width: 610px) {
+  .wb-topbar:not(.wb-topbar-collapsed) { flex-wrap: wrap; }
+  .wb-topbar-controls { flex: 1 0 100%; justify-content: space-between; }
+  .wb-topbar:not(.wb-topbar-collapsed) + .wb-toast { top: 110px; }
+}
+
+.wb-topbar-controls, .wb-dock-scroll {
+  touch-action: pan-x;
+  overscroll-behavior-x: contain;
+}
+@container board (max-width: 375px) {
+  .wb-topbar-controls { gap: 0; }
+  .wb-topbar .icon-btn { width: 34px; }
+  .wb-topbar .icon-btn:has(span) { min-width: 0; padding: 0 2px; }
+  .wb-top-sep { display: none; }
+  .wb-dock-pill { gap: 3px; padding: 4px; }
+}
+
+/* On phones all six drawing tools stay visible. Toolbar sizing is also in Tools. */
+@container board (max-width: 465px) {
+  .wb-bottom-dock { left: 6px; right: 6px; }
+  .wb-dock-pill > .wb-dock-ctrl,
+  .wb-dock-pill:has(.wb-dock-scroll) > .wb-dock-sep { display: none; }
+  .wb-tool-row { width: 100%; }
+  .wb-tool-row .wb-dock-scroll { width: 100%; gap: 0; }
+  .wb-tool-btn { flex: 1; min-width: 0; padding: 6px 0; }
+  .wb-brush-row .wb-dock-scroll { gap: 4px; }
+  .wb-brush-row .wb-color-dot { width: 27px; height: 27px; }
+  .wb-brush-row .wb-width-btn { width: 29px; height: 29px; }
+}
