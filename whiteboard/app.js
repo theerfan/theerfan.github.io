@@ -96,7 +96,7 @@ function onDisplayLight() {
     };
     return el("label", { class: "wb-switch-row" }, label, input);
   };
-  showModal("Display light", [slider("brightness", "Brightness", 35), slider("warmth", "Warmth", 0)], [
+  showModal("Brightness and warmth", [slider("brightness", "Brightness", 35), slider("warmth", "Warmth", 0)], [
     el("button", { type: "button", onclick: () => {
       Object.assign(light, { brightness: 100, warmth: 0 });
       store.set("light", light);
@@ -183,6 +183,8 @@ const ICONS = {
   more: '<circle cx="3.5" cy="8" r="1.15" fill="currentColor" stroke="none"/><circle cx="8" cy="8" r="1.15" fill="currentColor" stroke="none"/><circle cx="12.5" cy="8" r="1.15" fill="currentColor" stroke="none"/>',
   undo: '<path d="M6 2.5l-4 4 4 4M2 6.5h8a3.5 3.5 0 0 1 0 7H7"/>',
   redo: '<path d="M10 2.5l4 4-4 4M14 6.5H6a3.5 3.5 0 0 0 0 7h3"/>',
+  moon: '<path d="M13.9 9.6A6.1 6.1 0 0 1 6.4 2.1a6.1 6.1 0 1 0 7.5 7.5Z"/>',
+  display: '<rect x="1.5" y="2.5" width="13" height="9" rx="1.6"/><path d="M8 11.5v2.3m-3 0h6M4 7h2m2 0h4m-2-1.5v3"/>',
   sun: '<circle cx="8" cy="8" r="2.8"/><path d="M8 1.8v1.6M8 12.6v1.6M1.8 8h1.6M12.6 8h1.6M3.6 3.6l1.1 1.1M11.3 11.3l1.1 1.1M12.4 3.6l-1.1 1.1M4.7 11.3l-1.1 1.1"/>',
   grid: '<rect x="2.5" y="2.5" width="11" height="11" rx="1.2"/><path d="M6.2 2.5v11M9.8 2.5v11M2.5 6.2h11M2.5 9.8h11"/>',
   tune: '<path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/><circle cx="5.5" cy="4.5" r="1.4" fill="currentColor"/><circle cx="10.5" cy="8" r="1.4" fill="currentColor"/><circle cx="6.5" cy="11.5" r="1.4" fill="currentColor"/>',
@@ -644,7 +646,7 @@ function togglePenShortcut() {
 }
 
 function openNewBoardDialog() {
-  let theme = "LIGHT";
+  let theme = preferredTheme;
   let pattern = "DOTTED";
   const titleInput = el("input", { type: "text", placeholder: "Untitled Board", maxlength: "120" });
   const themeRow = el("div", { class: "wb-chip-row" });
@@ -1509,12 +1511,46 @@ function wireCanvasInteractions(canvas, view) {
 }
 
 // ---- Render Views ----
+// Existing boards keep their own paper and ink. The library preference
+// also supplies the default for new boards.
+let preferredTheme = store.get("theme", "LIGHT");
+
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  document.querySelector('meta[name="theme-color"]').content = theme === "DARK" ? "#15161b" : "#f9f9f7";
+}
+applyTheme(preferredTheme);
+
+function setBoardTheme(theme) {
+  preferredTheme = theme;
+  store.set("theme", theme);
+  applyTheme(theme);
+  if (!wb.activeBoard) {
+    host.querySelector(".wb-theme-btn")?.replaceWith(themeButton(theme));
+    return;
+  }
+  if (wb.activeBoard.canvasTheme === theme) return;
+  mutateBoard(false, doc => { doc.canvasTheme = theme; });
+  renderCanvasViewChromeOnly();
+  syncCanvasOverlayAndToolbar();
+}
+
+function themeButton(theme) {
+  const dark = theme === "DARK";
+  const label = dark ? "Switch to light mode" : "Switch to dark mode";
+  return el("button", {
+    type: "button", class: "ghost icon-btn wb-theme-btn",
+    title: label, "aria-label": label,
+    onclick: () => setBoardTheme(dark ? "LIGHT" : "DARK"),
+  }, svgIcon(dark ? ICONS.sun : ICONS.moon), el("span", {}, dark ? "Light" : "Dark"));
+}
+
 function lightButton() {
   return el("button", {
     type: "button", class: "ghost icon-btn wb-light-btn",
     "aria-label": "Brightness and warmth", title: "Brightness and warmth",
     "aria-haspopup": "dialog", "aria-controls": "wb-dialog", onclick: onDisplayLight,
-  }, svgIcon(ICONS.sun), el("span", {}, "Light"));
+  }, svgIcon(ICONS.display), el("span", {}, "Display"));
 }
 
 // Keep this button mounted across tool changes. Its label names the next
@@ -1552,7 +1588,7 @@ function buildCanvasTopBar(doc) {
       },
       svgIcon(ICONS.chevDown),
     );
-    return el("div", { class: "wb-topbar wb-topbar-collapsed" }, quick, expand, full);
+    return el("div", { class: "wb-topbar wb-topbar-collapsed" }, quick, themeButton(doc.canvasTheme), expand, full);
   }
   const anyBarClosed = wb.styleBarState === "CLOSED" || wb.toolsBarState === "CLOSED";
   return el(
@@ -1585,6 +1621,7 @@ function buildCanvasTopBar(doc) {
       ),
     ),
     quick,
+    themeButton(doc.canvasTheme),
     lightButton(),
     full,
     el(
@@ -1655,11 +1692,7 @@ function buildCanvasTopBar(doc) {
                     style: doc.canvasTheme === id ? "color:var(--text-accent,var(--accent));font-weight:600" : "",
                     onclick: () => {
                       closeMenu();
-                      mutateBoard(false, (d) => {
-                        d.canvasTheme = id;
-                      });
-                      renderCanvasViewChromeOnly();
-                      syncCanvasOverlayAndToolbar();
+                      setBoardTheme(id);
                     },
                   },
                   `${doc.canvasTheme === id ? "✓ " : ""}${lbl}`,
@@ -2289,6 +2322,7 @@ function render() {
   clearHistory();
   showToast("");
   wb.topBarCollapsed = false;
+  applyTheme(wb.activeBoard?.canvasTheme ?? preferredTheme);
   if (wb.activeBoard) {
     store.set("lastBoard", wb.activeBoard.id);
     renderCanvasView();
@@ -2311,7 +2345,7 @@ async function closeBoard() {
   render();
 }
 
-async function createBoard(title, canvasTheme = "LIGHT", backgroundPattern = "DOTTED") {
+async function createBoard(title, canvasTheme = preferredTheme, backgroundPattern = "DOTTED") {
   const now = Date.now();
   try {
     wb.activeBoard = await db.save({
@@ -2373,7 +2407,7 @@ async function gallery() {
     const grid = el("div", { class: "grid" });
     const create = el("button", { class: "primary", onclick: openNewBoardDialog }, svgIcon(ICONS.plus), "New board");
     const heading = el("header", {}, el("img", { src: "./icon.svg", width: 40, height: 40, alt: "" }),
-      el("h1", {}, "Whiteboard"), create, fullButton());
+      el("h1", {}, "Whiteboard"), create, themeButton(preferredTheme), fullButton());
     host.replaceChildren(el("section", { class: "library" }, heading,
       el("p", { class: "muted" }, "Saved in this browser only. Clearing site data deletes your boards."), grid));
     if (!docs.length) grid.append(el("button", { class: "start", onclick: openNewBoardDialog },

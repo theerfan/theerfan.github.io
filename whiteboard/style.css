@@ -14,6 +14,19 @@
   background: var(--bg);
   accent-color: var(--accent);
 }
+:root[data-theme="DARK"] {
+  color-scheme: dark;
+  --bg: #15161b;
+  --panel: #202228;
+  --panel-2: #30333c;
+  --text: #f2f3f6;
+  --line: #393d47;
+  --muted: #b2b6c2;
+  --accent: #ff884d;
+  --text-accent: #ffa371;
+  --danger: #ff9292;
+  --shadow: 0 4px 20px #0005;
+}
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; overflow: hidden; overscroll-behavior: none; }
@@ -29,8 +42,8 @@ button {
 }
 button:hover { background: var(--panel-2); }
 button:disabled { opacity: .42; cursor: default; }
-button.primary { background: var(--text); color: white; font-weight: 600; }
-button.primary:hover { background: #383f50; }
+button.primary { background: var(--text); color: var(--panel); font-weight: 600; }
+button.primary:hover { background: color-mix(in srgb, var(--text) 86%, var(--panel)); }
 button.danger { color: var(--danger); }
 button svg {
   width: 17px; height: 17px; fill: none; stroke: currentColor;
@@ -40,6 +53,7 @@ button svg {
 .muted { color: var(--muted); }
 .small { font-size: 13px; }
 dialog {
+  background: var(--panel);
   width: min(420px, 94vw); border-radius: 18px; border: 1px solid var(--line);
   padding: 0; box-shadow: var(--shadow); color: inherit; overflow-wrap: anywhere;
 }
@@ -89,7 +103,7 @@ article:hover { border-color: #a3a5ad; }
 .card-menu:hover { background: var(--line); }
 @media (max-width: 465px) {
   header { gap: 4px; }
-  header img { display: none; }
+  header img, header .wb-theme-btn span { display: none; }
   header button { padding-inline: 8px; }
 }
 .focus-mode .wb-topbar { left: auto; }
@@ -299,21 +313,21 @@ article:hover { border-color: #a3a5ad; }
 }
 
 .wb-workspace { container: board / inline-size; }
-@container board (max-width: 860px) {
+@container board (max-width: 960px) {
   .wb-topbar .icon-btn:has(span) {
     flex-direction: column; gap: 2px; padding: 0 5px; min-width: 45px;
     font-size: 10px; line-height: 1.15;
   }
   .wb-top-sep { margin: 0 2px; }
 }
-@container board (width > 610px) {
+@container board (width > 670px) {
   /* Keep Undo and Redo beside the quick tool when both rows fit on one line. */
   .wb-topbar-controls { display: contents; }
-  .wb-topbar > .wb-light-btn, .wb-redo-btn ~ * { order: 1; }
+  .wb-topbar > .wb-theme-btn, .wb-topbar > .wb-light-btn, .wb-redo-btn ~ * { order: 1; }
   .wb-topbar .wb-full-btn { order: 2; }
   .wb-redo-btn + .wb-top-sep { order: 0; }
 }
-@container board (max-width: 610px) {
+@container board (max-width: 670px) {
   .wb-topbar:not(.wb-topbar-collapsed) { flex-wrap: wrap; }
   .wb-topbar-controls { flex: 1 0 100%; justify-content: space-between; }
   .wb-topbar:not(.wb-topbar-collapsed) + .wb-toast { top: 110px; }

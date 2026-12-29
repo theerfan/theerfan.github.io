@@ -1,14 +1,18 @@
 // Only the app shell belongs here. Drawings are stored separately in IndexedDB.
 const prefix = "whiteboard-shell-";
-const version = prefix + "1";
+const version = prefix + "2";
 const root = self.registration.scope;
 const shell = ["./", "app.js", "style.css", "db.js", "manifest.webmanifest",
   "icon.svg", "icon-192.png", "icon-512.png", "apple-touch-icon.png"]
   .map(path => new URL(path, root).href);
 
 self.addEventListener("install", event => {
-  event.waitUntil(caches.open(version).then(cache =>
-    cache.addAll(shell.map(url => new Request(url, { cache: "reload" })))));
+  event.waitUntil((async () => {
+    const cache = await caches.open(version);
+    await cache.addAll(shell.map(url => new Request(url, { cache: "reload" })));
+    // Use the updated shell on the next navigation without reloading a live board.
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener("activate", event => {
