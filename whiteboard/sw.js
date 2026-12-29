@@ -1,6 +1,6 @@
 // Only the app shell belongs here. Drawings are stored separately in IndexedDB.
 const prefix = "whiteboard-shell-";
-const version = prefix + "2";
+const version = prefix + "3";
 const root = self.registration.scope;
 const shell = ["./", "app.js", "style.css", "db.js", "manifest.webmanifest",
   "icon.svg", "icon-192.png", "icon-512.png", "apple-touch-icon.png"]

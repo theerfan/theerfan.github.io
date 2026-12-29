@@ -34,6 +34,12 @@ main {
   width: 100%; height: 100vh; height: 100dvh;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
 }
+/* Tint the displayed board after compositing ink, text, and controls.
+   Multiplication keeps black black and maps pure white to the chosen tint. */
+.has-screen-light main::after {
+  content: ""; position: absolute; inset: 0; z-index: 20;
+  pointer-events: none; mix-blend-mode: multiply; background: var(--warmth, transparent);
+}
 button, input, textarea { font: inherit; color: inherit; }
 button {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;

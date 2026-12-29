@@ -79,9 +79,23 @@ function openPenShortcutDialog() {
 }
 
 const light = store.get("light", { brightness: 100, warmth: 0 });
+// Match AgentDeck's 6500–1200 K range. Interpolate in reciprocal
+// temperature and normalize the green and blue channels to neutral white.
+// In this range the red channel stays at full strength (Tanner Helland).
+function warmthColor(percent) {
+  const fraction = percent / 100;
+  const kelvin = 1 / ((1 - fraction) / 6500 + fraction / 1200);
+  // The approximation uses hundreds of kelvins.
+  const green = t => 99.4708025861 * Math.log(t) - 161.1195681661;
+  const blue = t => t <= 19 ? 0 : 138.5177312231 * Math.log(t - 10) - 305.0447927307;
+  const channel = fn => Math.round(255 * fn(kelvin / 100) / fn(6500 / 100));
+  return `rgb(255, ${channel(green)}, ${channel(blue)})`;
+}
+
 function applyLight() {
-  host.style.filter = light.brightness < 100 || light.warmth > 0
-    ? "brightness(" + light.brightness + "%) sepia(" + light.warmth + "%)" : "";
+  host.style.filter = light.brightness < 100 ? "brightness(" + light.brightness + "%)" : "";
+  if (light.warmth > 0) host.style.setProperty("--warmth", warmthColor(light.warmth));
+  else host.style.removeProperty("--warmth");
   document.body.classList.toggle("has-screen-light", light.brightness < 100 || light.warmth > 0);
 }
 applyLight();
@@ -96,7 +110,11 @@ function onDisplayLight() {
     };
     return el("label", { class: "wb-switch-row" }, label, input);
   };
-  showModal("Brightness and warmth", [slider("brightness", "Brightness", 35), slider("warmth", "Warmth", 0)], [
+  showModal("Brightness and warmth", [
+    slider("brightness", "Brightness", 35),
+    slider("warmth", "Warmth", 0),
+    el("div", { class: "muted small" }, "These settings only affect your screen. Saved ink and PNG exports keep their original colors."),
+  ], [
     el("button", { type: "button", onclick: () => {
       Object.assign(light, { brightness: 100, warmth: 0 });
       store.set("light", light);
